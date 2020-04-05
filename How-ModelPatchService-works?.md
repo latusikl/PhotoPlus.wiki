@@ -7,7 +7,7 @@ If you want to know more see the code :).
 ---
 How to use it?
 
-- Implementation in v.1.2 has been changed. Currently fields are matched by name, so its required that both field in model and DTO has the same name. 
+- Implementation in v.1.2 has been changed. Currently fields are matched by name, so its required that both field in model and DTO has the same name. For different json property name use: ```JsonProperty```.
 - You need to mark fields both in DTO and ModelEntity with:
 ```java
 @Patchable
@@ -52,6 +52,8 @@ And how it looks in DTO:
         return sectionService.findByCodeOrThrowError(section, "TopicPatchSection");
     }
 ```
+PS: It's better to add ```JsonIgnore``` otherwise I encountered some problems with Jackson serialization.
+<br/>
 Method is invoked while setting Section in model. Based on sectionService it looks for section with given code and returns it if exists of throw errors.
 
 It is not possible to inject bean to simple POJO via annotation so ContextProvider was created, its implementation  of ApplicationContextAware which stores ApplicationContext from which you can get bean. 
