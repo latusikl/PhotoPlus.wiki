@@ -13,17 +13,17 @@ How to use it?
 @Patchable
 ```
 Annotation. 
-This should be enough for simple types like: String, Integer etc.
+This should be enough for simple types like: String, Integers etc.
 
-For object it is required to provide custom method which e.g. based on new code provided in DTO will find connected object. It can be done from both sides.
+For more complex objects it is required to provide custom method which e.g. based on new code provided in DTO will find connected object (relation between entities). It can be done from both sides.
 How to specify method? Simply add parameter in annotation:
 ```java
 @Patchable(method = "methodName")
 ```
-From Model side method must be like setter which means that it returns ```void``` and as argument receives single parameter which types matches parameter of the same name  from DTO.
+From Model side method must be like setter which means that it returns ```void``` and as argument receives single parameter which type matches parameter of the same name from DTO.
 From DTO side method must be like getter which means it does not have any parameters and return type which corresponds to typ of parameter with same name on model site.
 
-You can fin example in TopicEntity which has relation with section.
+You can find example usage of process described above in TopicEntity which has relation with section.
 In Patch request:
 ```JSON 
  {
@@ -34,18 +34,19 @@ In Patch request:
 You send new section code.
 How it looks in SectionModel:
 ```java
-@ManyToOne
+    @ManyToOne
     @Patchable
     private Section section;
 ```
 And how it looks in DTO:
 ```java
- @NotBlank(message = "Section code is mandatory.")
+    @NotBlank(message = "Section code is mandatory.")
     @JsonProperty("sectionCode")
     @Patchable(method = "sectionPatch")
     private String section;
 
- @JsonIgnore
+    //Custom method used for patch request
+    @JsonIgnore
     public Section sectionPatch()
     {
         final SectionService sectionService = ContextProvider.getBean(SectionService.class);
@@ -54,6 +55,6 @@ And how it looks in DTO:
 ```
 PS: It's better to add ```JsonIgnore``` otherwise I encountered some problems with Jackson serialization.
 <br/>
-Method is invoked while setting Section in model. Based on sectionService it looks for section with given code and returns it if exists of throw errors.
+Method is invoked while setting Section in model. Based on sectionService it looks for section with given code and returns it if exists of throw errors if not.
 
-It is not possible to inject bean to simple POJO via annotation so ContextProvider was created, its implementation  of ApplicationContextAware which stores ApplicationContext from which you can get bean. 
+It is not possible to inject bean to simple POJO via annotation so ContextProvider was created, its implementation  of ApplicationContextAware which stores ApplicationContext from which you can get DI contaier beans. 
